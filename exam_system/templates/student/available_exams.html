@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Available Exams - Student Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">
+                                <i class="fas fa-list"></i> Available Exams
+                            </h2>
+                            <p class="text-muted mb-0">Browse and enroll in available examinations</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+                                <i class="fas fa-filter"></i> Filter Exams
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" name="search" class="form-control" placeholder="Search exams..." value="{{ request.GET.search }}">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="subject" class="form-select">
+                                <option value="">All Subjects</option>
+                                {% for subject in subjects %}
+                                    <option value="{{ subject.id }}" {% if request.GET.subject == subject.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ subject.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="difficulty" class="form-select">
+                                <option value="">All Levels</option>
+                                <option value="easy" {% if request.GET.difficulty == 'easy' %}selected{% endif %}>Easy</option>
+                                <option value="medium" {% if request.GET.difficulty == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="hard" {% if request.GET.difficulty == 'hard' %}selected{% endif %}>Hard</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="status" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="upcoming" {% if request.GET.status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                                <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active Now</option>
+                                <option value="enrolled" {% if request.GET.status == 'enrolled' %}selected{% endif %}>Enrolled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exam Categories -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="nav nav-pills justify-content-center">
+                <a class="nav-link {% if not request.GET.category %}active{% endif %}" href="?">All Exams</a>
+                <a class="nav-link {% if request.GET.category == 'quiz' %}active{% endif %}" href="?category=quiz">Quizzes</a>
+                <a class="nav-link {% if request.GET.category == 'midterm' %}active{% endif %}" href="?category=midterm">Midterms</a>
+                <a class="nav-link {% if request.GET.category == 'final' %}active{% endif %}" href="?category=final">Finals</a>
+                <a class="nav-link {% if request.GET.category == 'assignment' %}active{% endif %}" href="?category=assignment">Assignments</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exam List -->
+    <div class="row">
+        {% if exams %}
+            {% for exam in exams %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card exam-card h-100">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">{{ exam.subject.name }}</h6>
+                            <span class="badge bg-secondary">{{ exam.get_exam_type_display }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ exam.title }}</h5>
+                        <p class="card-text">{{ exam.description|truncatewords:15 }}</p>
+                        
+                        <!-- Exam Details -->
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <small class="text-muted">Duration</small>
+                                <div class="fw-bold">{{ exam.duration_minutes }}m</div>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted">Total Marks</small>
+                                <div class="fw-bold">{{ exam.total_marks }}</div>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted">Pass Marks</small>
+                                <div class="fw-bold">{{ exam.passing_marks }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Difficulty and Questions -->
+                        <div class="row text-center mb-3">
+                            <div class="col-6">
+                                <small class="text-muted">Difficulty</small>
+                                <div class="fw-bold">
+                                    {% if exam.difficulty == 'easy' %}
+                                        <span class="text-success">Easy</span>
+                                    {% elif exam.difficulty == 'medium' %}
+                                        <span class="text-warning">Medium</span>
+                                    {% else %}
+                                        <span class="text-danger">Hard</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Questions</small>
+                                <div class="fw-bold">{{ exam.questions.count }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Schedule -->
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar"></i> Start: {{ exam.start_time|date:"M d, Y H:i" }}<br>
+                                <i class="fas fa-clock"></i> End: {{ exam.end_time|date:"M d, Y H:i" }}
+                            </small>
+                        </div>
+                        
+                        <!-- Teacher Info -->
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-user"></i> Instructor: {{ exam.teacher.get_full_name|default:exam.teacher.username }}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <!-- Status Badge -->
+                            {% if exam.is_available %}
+                                <span class="exam-status status-active">Active Now</span>
+                            {% elif exam.is_upcoming %}
+                                <span class="exam-status status-upcoming">Upcoming</span>
+                            {% else %}
+                                <span class="exam-status status-expired">Expired</span>
+                            {% endif %}
+                            
+                            <!-- Action Buttons -->
+                            <div>
+                                {% if exam.id in enrolled_exam_ids %}
+                                    {% if exam.is_available %}
+                                        <a href="{% url 'student:take_exam' exam.id %}" class="btn btn-success btn-sm">
+                                            <i class="fas fa-play"></i> Start Exam
+                                        </a>
+                                    {% elif exam.is_upcoming %}
+                                        <button class="btn btn-info btn-sm" disabled>
+                                            <i class="fas fa-check"></i> Enrolled
+                                        </button>
+                                    {% else %}
+                                        <a href="{% url 'student:exam_result' exam.id %}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-chart-line"></i> View Result
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    {% if exam.is_upcoming or exam.is_available %}
+                                        <form method="post" action="{% url 'student:enroll_exam' exam.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-plus"></i> Enroll
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <button class="btn btn-secondary btn-sm" disabled>
+                                            <i class="fas fa-times"></i> Expired
+                                        </button>
+                                    {% endif %}
+                                {% endif %}
+                                
+                                <a href="{% url 'student:exam_details' exam.id %}" class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-info-circle"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                        <h4 class="text-muted">No Exams Found</h4>
+                        <p class="text-muted">
+                            {% if request.GET.search %}
+                                No exams match your search criteria. Try adjusting your filters.
+                            {% else %}
+                                There are no available exams at the moment. Check back later!
+                            {% endif %}
+                        </p>
+                        {% if request.GET.search or request.GET.subject or request.GET.difficulty or request.GET.status %}
+                            <a href="{% url 'student:available_exams' %}" class="btn btn-primary">
+                                <i class="fas fa-refresh"></i> Clear Filters
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Exam pagination">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.subject %}&subject={{ request.GET.subject }}{% endif %}{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.subject %}&subject={{ request.GET.subject }}{% endif %}{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.subject %}&subject={{ request.GET.subject }}{% endif %}{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-filter"></i> Advanced Filters
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="get">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Search Keywords</label>
+                        <input type="text" name="search" class="form-control" value="{{ request.GET.search }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <select name="subject" class="form-select">
+                            <option value="">All Subjects</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.id }}" {% if request.GET.subject == subject.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ subject.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">Difficulty</label>
+                            <select name="difficulty" class="form-select">
+                                <option value="">All Levels</option>
+                                <option value="easy" {% if request.GET.difficulty == 'easy' %}selected{% endif %}>Easy</option>
+                                <option value="medium" {% if request.GET.difficulty == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="hard" {% if request.GET.difficulty == 'hard' %}selected{% endif %}>Hard</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="upcoming" {% if request.GET.status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                                <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active Now</option>
+                                <option value="enrolled" {% if request.GET.status == 'enrolled' %}selected{% endif %}>Enrolled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a href="{% url 'student:available_exams' %}" class="btn btn-outline-danger">Clear All</a>
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-submit form on select change
+    const filterSelects = document.querySelectorAll('select[name="subject"], select[name="difficulty"], select[name="status"]');
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+    
+    // Confirm enrollment
+    const enrollForms = document.querySelectorAll('form[action*="enroll_exam"]');
+    enrollForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const examTitle = this.closest('.card').querySelector('.card-title').textContent;
+            
+            if (confirm(`Are you sure you want to enroll in "${examTitle}"?`)) {
+                this.submit();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

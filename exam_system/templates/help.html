@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Help Center - Online Examination System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <section class="text-center py-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h1 class="display-4 fw-bold text-primary mb-4">Help Center</h1>
+                <p class="lead text-muted">
+                    Comprehensive guides and tutorials to help you make the most of our platform.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Help Categories -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-4 col-md-6">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-primary mb-3">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h5>Student Guide</h5>
+                    <p class="text-muted">Learn how to take exams, view results, and manage your profile.</p>
+                    <a href="#student-guide" class="btn btn-primary">View Guide</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-success mb-3">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h5>Teacher Guide</h5>
+                    <p class="text-muted">Create exams, manage questions, and analyze student performance.</p>
+                    <a href="#teacher-guide" class="btn btn-success">View Guide</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-info mb-3">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h5>Technical Support</h5>
+                    <p class="text-muted">Troubleshooting, system requirements, and technical issues.</p>
+                    <a href="#technical-guide" class="btn btn-info">View Guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Guide -->
+    <section id="student-guide" class="mb-5">
+        <h2 class="text-primary mb-4">Student Guide</h2>
+        <div class="accordion" id="studentAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#student1">
+                        Getting Started as a Student
+                    </button>
+                </h2>
+                <div id="student1" class="accordion-collapse collapse show" data-bs-parent="#studentAccordion">
+                    <div class="accordion-body">
+                        <ol>
+                            <li>Register for an account by clicking "Register" and selecting "Student"</li>
+                            <li>Complete your profile with accurate information</li>
+                            <li>Browse available exams from your dashboard</li>
+                            <li>Enroll in exams you want to take</li>
+                            <li>Take exams during the scheduled time</li>
+                            <li>View your results and performance analytics</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#student2">
+                        Taking an Exam
+                    </button>
+                </h2>
+                <div id="student2" class="accordion-collapse collapse" data-bs-parent="#studentAccordion">
+                    <div class="accordion-body">
+                        <h6>Before the Exam:</h6>
+                        <ul>
+                            <li>Ensure stable internet connection</li>
+                            <li>Use a supported browser (Chrome, Firefox, Safari, Edge)</li>
+                            <li>Find a quiet environment</li>
+                            <li>Have necessary materials ready</li>
+                        </ul>
+                        <h6>During the Exam:</h6>
+                        <ul>
+                            <li>Read all instructions carefully</li>
+                            <li>Monitor the timer in the top-right corner</li>
+                            <li>Use the question navigation panel</li>
+                            <li>Save answers regularly (auto-save is enabled)</li>
+                            <li>Submit before time expires</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teacher Guide -->
+    <section id="teacher-guide" class="mb-5">
+        <h2 class="text-success mb-4">Teacher Guide</h2>
+        <div class="accordion" id="teacherAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#teacher1">
+                        Creating Your First Exam
+                    </button>
+                </h2>
+                <div id="teacher1" class="accordion-collapse collapse" data-bs-parent="#teacherAccordion">
+                    <div class="accordion-body">
+                        <ol>
+                            <li>Go to your teacher dashboard</li>
+                            <li>Click "Create New Exam"</li>
+                            <li>Fill in exam details (title, subject, duration, etc.)</li>
+                            <li>Set the schedule (start and end times)</li>
+                            <li>Add questions using the question editor</li>
+                            <li>Review and publish your exam</li>
+                            <li>Monitor student enrollments and results</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#teacher2">
+                        Managing Questions
+                    </button>
+                </h2>
+                <div id="teacher2" class="accordion-collapse collapse" data-bs-parent="#teacherAccordion">
+                    <div class="accordion-body">
+                        <h6>Question Types:</h6>
+                        <ul>
+                            <li><strong>Multiple Choice:</strong> Students select one correct answer from options</li>
+                            <li><strong>True/False:</strong> Simple binary choice questions</li>
+                            <li><strong>Short Answer:</strong> Brief text responses</li>
+                            <li><strong>Essay:</strong> Detailed written responses</li>
+                        </ul>
+                        <h6>Best Practices:</h6>
+                        <ul>
+                            <li>Write clear, unambiguous questions</li>
+                            <li>Provide appropriate marks for each question</li>
+                            <li>Use the question bank for reusable questions</li>
+                            <li>Include explanations for learning purposes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Guide -->
+    <section id="technical-guide" class="mb-5">
+        <h2 class="text-info mb-4">Technical Support</h2>
+        <div class="accordion" id="technicalAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#tech1">
+                        System Requirements
+                    </button>
+                </h2>
+                <div id="tech1" class="accordion-collapse collapse" data-bs-parent="#technicalAccordion">
+                    <div class="accordion-body">
+                        <h6>Minimum Requirements:</h6>
+                        <ul>
+                            <li>Modern web browser (Chrome 80+, Firefox 75+, Safari 13+, Edge 80+)</li>
+                            <li>Stable internet connection (minimum 1 Mbps)</li>
+                            <li>JavaScript enabled</li>
+                            <li>Cookies enabled</li>
+                            <li>Screen resolution: 1024x768 or higher</li>
+                        </ul>
+                        <h6>Recommended:</h6>
+                        <ul>
+                            <li>Broadband internet connection (5+ Mbps)</li>
+                            <li>Latest browser version</li>
+                            <li>Desktop or laptop computer</li>
+                            <li>4GB RAM or more</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#tech2">
+                        Troubleshooting Common Issues
+                    </button>
+                </h2>
+                <div id="tech2" class="accordion-collapse collapse" data-bs-parent="#technicalAccordion">
+                    <div class="accordion-body">
+                        <h6>Login Issues:</h6>
+                        <ul>
+                            <li>Check username and password spelling</li>
+                            <li>Clear browser cache and cookies</li>
+                            <li>Try incognito/private browsing mode</li>
+                            <li>Reset password if necessary</li>
+                        </ul>
+                        <h6>Exam Loading Problems:</h6>
+                        <ul>
+                            <li>Refresh the page</li>
+                            <li>Check internet connection</li>
+                            <li>Disable browser extensions</li>
+                            <li>Try a different browser</li>
+                        </ul>
+                        <h6>Submission Issues:</h6>
+                        <ul>
+                            <li>Don't close the browser until confirmation</li>
+                            <li>Check for unsaved answers</li>
+                            <li>Contact support immediately if problems persist</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Support -->
+    <section class="py-5 bg-light text-center">
+        <div class="container">
+            <h3 class="mb-4">Need More Help?</h3>
+            <p class="lead mb-4">Our support team is available to assist you with any questions or issues.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-envelope"></i> Contact Support
+                </a>
+                <a href="{% url 'faq' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-question-circle"></i> View FAQ
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
