@@ -1,0 +1,409 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ exam.title }} - Take Exam{% endblock %}
+
+{% block content %}
+<div id="exam-container" class="container-fluid">
+    <!-- Exam Header -->
+    <div class="exam-header mb-4">
+        <div class="row">
+            <div class="col-md-8">
+                <h2 class="mb-2">{{ exam.title }}</h2>
+                <p class="mb-1"><strong>Subject:</strong> {{ exam.subject.name }}</p>
+                <p class="mb-1"><strong>Total Marks:</strong> {{ exam.total_marks }}</p>
+                <p class="mb-0"><strong>Duration:</strong> {{ exam.duration_minutes }} minutes</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div id="exam-timer" class="exam-timer" data-time-left="{{ time_left }}">
+                    <i class="fas fa-clock"></i> Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Questions Section -->
+        <div class="col-lg-9">
+            <form id="exam-form" method="post">
+                {% csrf_token %}
+                
+                {% for question in questions %}
+                <div class="question-card card mb-4" style="{% if not forloop.first %}display: none;{% endif %}">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="question-number">{{ forloop.counter }}</div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-3">{{ question.question_text|safe }}</h5>
+                                
+                                {% if question.question_type == 'mcq' %}
+                                    {% for choice in question.choices.all %}
+                                    <div class="choice-option" data-question-id="{{ question.id }}" data-choice-id="{{ choice.id }}">
+                                        <input type="radio" name="question_{{ question.id }}" value="{{ choice.id }}" 
+                                               id="choice_{{ choice.id }}" class="form-check-input me-2">
+                                        <label for="choice_{{ choice.id }}" class="form-check-label w-100">
+                                            {{ choice.choice_text }}
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                    
+                                {% elif question.question_type == 'true_false' %}
+                                    <div class="choice-option" data-question-id="{{ question.id }}" data-choice-id="true">
+                                        <input type="radio" name="question_{{ question.id }}" value="true" 
+                                               id="true_{{ question.id }}" class="form-check-input me-2">
+                                        <label for="true_{{ question.id }}" class="form-check-label w-100">True</label>
+                                    </div>
+                                    <div class="choice-option" data-question-id="{{ question.id }}" data-choice-id="false">
+                                        <input type="radio" name="question_{{ question.id }}" value="false" 
+                                               id="false_{{ question.id }}" class="form-check-input me-2">
+                                        <label for="false_{{ question.id }}" class="form-check-label w-100">False</label>
+                                    </div>
+                                    
+                                {% elif question.question_type == 'short_answer' %}
+                                    <textarea name="question_{{ question.id }}" class="form-control" rows="3" 
+                                              placeholder="Enter your answer here..."></textarea>
+                                              
+                                {% elif question.question_type == 'essay' %}
+                                    <textarea name="question_{{ question.id }}" class="form-control" rows="8" 
+                                              placeholder="Write your essay here..."></textarea>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <strong>Marks:</strong> {{ question.marks }}
+                            </small>
+                            <div>
+                                {% if not forloop.first %}
+                                <button type="button" id="prev-question" class="btn btn-outline-secondary">
+                                    <i class="fas fa-chevron-left"></i> Previous
+                                </button>
+                                {% endif %}
+                                {% if not forloop.last %}
+                                <button type="button" id="next-question" class="btn btn-primary">
+                                    Next <i class="fas fa-chevron-right"></i>
+                                </button>
+                                {% else %}
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    <i class="fas fa-paper-plane"></i> Submit Exam
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </form>
+        </div>
+
+        <!-- Question Navigation Sidebar -->
+        <div class="col-lg-3">
+            <div class="question-nav">
+                <h6 class="mb-3">
+                    <i class="fas fa-list"></i> Question Navigation
+                </h6>
+                <div class="mb-3">
+                    {% for question in questions %}
+                    <a href="#" class="question-pill {% if forloop.first %}current{% endif %}" 
+                       data-question-id="{{ question.id }}">
+                        {{ forloop.counter }}
+                    </a>
+                    {% endfor %}
+                </div>
+                
+                <div class="mb-3">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="fw-bold text-success" id="answered-count">0</div>
+                            <small class="text-muted">Answered</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-warning" id="unanswered-count">{{ questions|length }}</div>
+                            <small class="text-muted">Remaining</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-info">{{ questions|length }}</div>
+                            <small class="text-muted">Total</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="reviewAnswers()">
+                        <i class="fas fa-eye"></i> Review Answers
+                    </button>
+                    <button type="button" class="btn btn-outline-warning btn-sm" onclick="flagQuestion()">
+                        <i class="fas fa-flag"></i> Flag Question
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="submitExam()">
+                        <i class="fas fa-paper-plane"></i> Submit Exam
+                    </button>
+                </div>
+                
+                <!-- Legend -->
+                <div class="mt-4">
+                    <h6 class="mb-2">Legend:</h6>
+                    <div class="mb-1">
+                        <span class="question-pill answered me-2">1</span>
+                        <small>Answered</small>
+                    </div>
+                    <div class="mb-1">
+                        <span class="question-pill current me-2">2</span>
+                        <small>Current</small>
+                    </div>
+                    <div class="mb-1">
+                        <span class="question-pill me-2">3</span>
+                        <small>Not Answered</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Confirmation Modal -->
+<div class="modal fade" id="submitModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle"></i> Submit Exam
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-question-circle fa-3x text-warning"></i>
+                </div>
+                <h6 class="text-center">Are you sure you want to submit your exam?</h6>
+                <div class="row text-center mt-3">
+                    <div class="col-6">
+                        <div class="fw-bold text-success" id="modal-answered">0</div>
+                        <small class="text-muted">Answered</small>
+                    </div>
+                    <div class="col-6">
+                        <div class="fw-bold text-danger" id="modal-unanswered">0</div>
+                        <small class="text-muted">Unanswered</small>
+                    </div>
+                </div>
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-info-circle"></i> 
+                    Once submitted, you cannot make any changes to your answers.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-arrow-left"></i> Continue Exam
+                </button>
+                <button type="button" class="btn btn-danger" onclick="confirmSubmit()">
+                    <i class="fas fa-paper-plane"></i> Submit Final Answers
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Exam-specific variables
+let currentQuestion = 0;
+let totalQuestions = {{ questions|length }};
+let answeredQuestions = new Set();
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize exam interface
+    initializeExamInterface();
+    
+    // Prevent right-click and other shortcuts
+    preventCheating();
+    
+    // Auto-save answers periodically
+    setInterval(autoSaveAnswers, 30000);
+});
+
+function initializeExamInterface() {
+    // Question navigation
+    const questionPills = document.querySelectorAll('.question-pill');
+    questionPills.forEach((pill, index) => {
+        pill.addEventListener('click', function(e) {
+            e.preventDefault();
+            navigateToQuestion(index);
+        });
+    });
+    
+    // Choice selection
+    const choiceOptions = document.querySelectorAll('.choice-option');
+    choiceOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            const questionId = this.dataset.questionId;
+            const radio = this.querySelector('input[type="radio"]');
+            
+            // Remove selection from other choices
+            const questionChoices = document.querySelectorAll(`[data-question-id="${questionId}"]`);
+            questionChoices.forEach(choice => choice.classList.remove('selected'));
+            
+            // Select this choice
+            this.classList.add('selected');
+            radio.checked = true;
+            
+            // Mark question as answered
+            markQuestionAnswered(questionId);
+            updateAnswerCounts();
+        });
+    });
+    
+    // Text area changes
+    const textAreas = document.querySelectorAll('textarea');
+    textAreas.forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            const questionId = this.name.replace('question_', '');
+            if (this.value.trim()) {
+                markQuestionAnswered(questionId);
+            } else {
+                markQuestionUnanswered(questionId);
+            }
+            updateAnswerCounts();
+        });
+    });
+    
+    // Navigation buttons
+    const nextBtn = document.getElementById('next-question');
+    const prevBtn = document.getElementById('prev-question');
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => navigateToQuestion(currentQuestion + 1));
+    }
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => navigateToQuestion(currentQuestion - 1));
+    }
+    
+    // Form submission
+    const examForm = document.getElementById('exam-form');
+    examForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        showSubmitModal();
+    });
+}
+
+function navigateToQuestion(questionIndex) {
+    if (questionIndex < 0 || questionIndex >= totalQuestions) return;
+    
+    // Hide current question
+    const questions = document.querySelectorAll('.question-card');
+    const pills = document.querySelectorAll('.question-pill');
+    
+    questions[currentQuestion].style.display = 'none';
+    pills[currentQuestion].classList.remove('current');
+    
+    // Show new question
+    currentQuestion = questionIndex;
+    questions[currentQuestion].style.display = 'block';
+    pills[currentQuestion].classList.add('current');
+    
+    // Scroll to top
+    window.scrollTo(0, 0);
+}
+
+function markQuestionAnswered(questionId) {
+    answeredQuestions.add(questionId);
+    const pill = document.querySelector(`.question-pill[data-question-id="${questionId}"]`);
+    if (pill) {
+        pill.classList.add('answered');
+    }
+}
+
+function markQuestionUnanswered(questionId) {
+    answeredQuestions.delete(questionId);
+    const pill = document.querySelector(`.question-pill[data-question-id="${questionId}"]`);
+    if (pill) {
+        pill.classList.remove('answered');
+    }
+}
+
+function updateAnswerCounts() {
+    const answeredCount = answeredQuestions.size;
+    const unansweredCount = totalQuestions - answeredCount;
+    
+    document.getElementById('answered-count').textContent = answeredCount;
+    document.getElementById('unanswered-count').textContent = unansweredCount;
+}
+
+function showSubmitModal() {
+    const modal = new bootstrap.Modal(document.getElementById('submitModal'));
+    
+    // Update modal counts
+    document.getElementById('modal-answered').textContent = answeredQuestions.size;
+    document.getElementById('modal-unanswered').textContent = totalQuestions - answeredQuestions.size;
+    
+    modal.show();
+}
+
+function confirmSubmit() {
+    // Submit the form
+    document.getElementById('exam-form').submit();
+}
+
+function submitExam() {
+    showSubmitModal();
+}
+
+function reviewAnswers() {
+    // Show a summary of all answers
+    alert('Review functionality will be implemented here');
+}
+
+function flagQuestion() {
+    // Flag current question for review
+    const currentPill = document.querySelector('.question-pill.current');
+    if (currentPill) {
+        currentPill.classList.toggle('flagged');
+        currentPill.style.borderColor = currentPill.classList.contains('flagged') ? '#ffc107' : '';
+    }
+}
+
+function autoSaveAnswers() {
+    // Auto-save answers to prevent data loss
+    const formData = new FormData(document.getElementById('exam-form'));
+    console.log('Auto-saving answers...', Object.fromEntries(formData));
+    
+    // You can implement AJAX save here
+    // fetch('/api/save-answers/', {
+    //     method: 'POST',
+    //     body: formData
+    // });
+}
+
+function preventCheating() {
+    // Disable right-click
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    
+    // Disable common keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Disable F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+        if (e.keyCode == 123 || 
+            (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74)) ||
+            (e.ctrlKey && e.keyCode == 85)) {
+            e.preventDefault();
+            return false;
+        }
+    });
+    
+    // Warn on page leave
+    window.addEventListener('beforeunload', function(e) {
+        const message = 'Are you sure you want to leave? Your exam progress may be lost.';
+        e.returnValue = message;
+        return message;
+    });
+    
+    // Detect tab switch (basic)
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            console.warn('Student switched tabs or minimized window');
+            // You can implement tab switch tracking here
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Results - Student Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">
+                                <i class="fas fa-chart-line"></i> My Exam Results
+                            </h2>
+                            <p class="text-muted mb-0">View your exam performance and detailed analytics</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+                                <i class="fas fa-filter"></i> Filter Results
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Overview -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-primary">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stats-number">{{ stats.total_exams }}</div>
+                    <h6 class="text-muted">Total Exams</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stats-number">{{ stats.passed_exams }}</div>
+                    <h6 class="text-muted">Passed</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-info">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stats-number">{{ stats.average_score|floatformat:1 }}%</div>
+                    <h6 class="text-muted">Average Score</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-warning">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stats-number">{{ stats.highest_score|floatformat:1 }}%</div>
+                    <h6 class="text-muted">Best Score</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table"></i> Exam Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if results %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Exam</th>
+                                        <th>Subject</th>
+                                        <th>Date Taken</th>
+                                        <th>Score</th>
+                                        <th>Grade</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in results %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ result.attempt.exam.title }}</strong>
+                                            <br><small class="text-muted">{{ result.attempt.exam.get_exam_type_display }}</small>
+                                        </td>
+                                        <td>{{ result.attempt.exam.subject.name }}</td>
+                                        <td>
+                                            {{ result.attempt.created_at|date:"M d, Y" }}
+                                            <br><small class="text-muted">{{ result.attempt.created_at|date:"H:i" }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar {% if result.attempt.is_passed %}bg-success{% else %}bg-danger{% endif %}" 
+                                                     style="width: {{ result.attempt.percentage }}%">
+                                                    {{ result.attempt.percentage|floatformat:1 }}%
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">{{ result.attempt.total_marks_obtained }}/{{ result.attempt.exam.total_marks }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge grade-{{ result.grade|default:'F' }} fs-6">
+                                                {{ result.grade|default:'F' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if result.attempt.is_passed %}
+                                                <span class="badge bg-success">Passed</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Failed</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'student:result_detail' result.id %}" 
+                                                   class="btn btn-outline-primary" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'student:download_certificate' result.id %}" 
+                                                   class="btn btn-outline-success" title="Download Certificate">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                                {% if result.attempt.exam.allow_retake and not result.attempt.is_passed %}
+                                                <a href="{% url 'student:retake_exam' result.attempt.exam.id %}" 
+                                                   class="btn btn-outline-warning" title="Retake Exam">
+                                                    <i class="fas fa-redo"></i>
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        {% if is_paginated %}
+                        <nav aria-label="Results pagination" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                            <i class="fas fa-chevron-left"></i> Previous
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                            Next <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                        
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-line fa-4x text-muted mb-4"></i>
+                            <h4 class="text-muted">No Results Yet</h4>
+                            <p class="text-muted mb-4">
+                                You haven't taken any exams yet. Start by browsing available exams.
+                            </p>
+                            <a href="{% url 'student:available_exams' %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-list"></i> Browse Exams
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Chart -->
+    {% if chart_data %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-area"></i> Performance Trend
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="performanceChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-filter"></i> Filter Results
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="get">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <select name="subject" class="form-select">
+                            <option value="">All Subjects</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.id }}" {% if request.GET.subject == subject.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ subject.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Grade</label>
+                        <select name="grade" class="form-select">
+                            <option value="">All Grades</option>
+                            <option value="A+" {% if request.GET.grade == 'A+' %}selected{% endif %}>A+</option>
+                            <option value="A" {% if request.GET.grade == 'A' %}selected{% endif %}>A</option>
+                            <option value="B+" {% if request.GET.grade == 'B+' %}selected{% endif %}>B+</option>
+                            <option value="B" {% if request.GET.grade == 'B' %}selected{% endif %}>B</option>
+                            <option value="C+" {% if request.GET.grade == 'C+' %}selected{% endif %}>C+</option>
+                            <option value="C" {% if request.GET.grade == 'C' %}selected{% endif %}>C</option>
+                            <option value="F" {% if request.GET.grade == 'F' %}selected{% endif %}>F</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">Date From</label>
+                            <input type="date" name="date_from" class="form-control" value="{{ request.GET.date_from }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Date To</label>
+                            <input type="date" name="date_to" class="form-control" value="{{ request.GET.date_to }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a href="{% url 'student:my_results' %}" class="btn btn-outline-danger">Clear Filters</a>
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate statistics counters
+    const counters = document.querySelectorAll('.stats-number');
+    counters.forEach(counter => {
+        const target = parseFloat(counter.innerText);
+        if (isNaN(target)) return;
+        
+        const increment = target / 100;
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (counter.innerText.includes('%')) {
+                counter.innerText = Math.floor(current) + '%';
+            } else {
+                counter.innerText = Math.floor(current);
+            }
+            
+            if (current >= target) {
+                if (counter.innerText.includes('%')) {
+                    counter.innerText = target.toFixed(1) + '%';
+                } else {
+                    counter.innerText = target;
+                }
+                clearInterval(timer);
+            }
+        }, 20);
+    });
+
+    // Performance Chart
+    {% if chart_data %}
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    const performanceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_data.labels|safe }},
+            datasets: [{
+                label: 'Score (%)',
+                data: {{ chart_data.scores|safe }},
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us - Online Examination System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <section class="text-center py-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h1 class="display-4 fw-bold text-primary mb-4">Contact Us</h1>
+                <p class="lead text-muted">
+                    We'd love to hear from you. Get in touch with our team for support, inquiries, or feedback.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div class="row">
+        <!-- Contact Form -->
+        <div class="col-lg-8 mb-5">
+            <div class="card dashboard-card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-envelope"></i> Send us a Message
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="firstName" name="first_name" required>
+                                    <label for="firstName">First Name *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="lastName" name="last_name" required>
+                                    <label for="lastName">Last Name *</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                    <label for="email">Email Address *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" class="form-control" id="phone" name="phone">
+                                    <label for="phone">Phone Number</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject *</label>
+                            <select class="form-select" id="subject" name="subject" required>
+                                <option value="">Choose a subject...</option>
+                                <option value="general">General Inquiry</option>
+                                <option value="technical">Technical Support</option>
+                                <option value="billing">Billing Question</option>
+                                <option value="feature">Feature Request</option>
+                                <option value="bug">Bug Report</option>
+                                <option value="partnership">Partnership</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message *</label>
+                            <textarea class="form-control" id="message" name="message" rows="6" required 
+                                      placeholder="Please describe your inquiry in detail..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter">
+                                <label class="form-check-label" for="newsletter">
+                                    Subscribe to our newsletter for updates and announcements
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="col-lg-4">
+            <div class="card dashboard-card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Contact Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="fas fa-envelope text-primary"></i> Email</h6>
+                        <p class="text-muted">support@examSystem.com</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-phone text-success"></i> Phone</h6>
+                        <p class="text-muted">+1 (555) 123-4567</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-map-marker-alt text-danger"></i> Address</h6>
+                        <p class="text-muted">
+                            123 Education Street<br>
+                            Tech City, TC 12345<br>
+                            United States
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-clock text-warning"></i> Business Hours</h6>
+                        <p class="text-muted">
+                            Monday - Friday: 9:00 AM - 6:00 PM<br>
+                            Saturday: 10:00 AM - 4:00 PM<br>
+                            Sunday: Closed
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Link -->
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-question-circle fa-3x text-info mb-3"></i>
+                    <h5>Need Quick Answers?</h5>
+                    <p class="text-muted">Check our FAQ section for commonly asked questions.</p>
+                    <a href="{% url 'faq' %}" class="btn btn-info">
+                        <i class="fas fa-search"></i> Browse FAQ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.querySelector('.needs-validation');
+    
+    form.addEventListener('submit', function(e) {
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        } else {
+            // Show success message
+            e.preventDefault();
+            showSuccessMessage();
+        }
+        
+        form.classList.add('was-validated');
+    });
+    
+    function showSuccessMessage() {
+        const formContainer = document.querySelector('.card-body');
+        formContainer.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-check-circle fa-4x text-success mb-4"></i>
+                <h3 class="text-success mb-3">Message Sent Successfully!</h3>
+                <p class="text-muted mb-4">
+                    Thank you for contacting us. We'll get back to you within 24 hours.
+                </p>
+                <a href="{% url 'home' %}" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Return to Home
+                </a>
+            </div>
+        `;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teacher Dashboard - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-chalkboard-teacher"></i> Teacher Dashboard - {{ current_date|date:"l, F d, Y" }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{% url 'teacher:create_exam' %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-plus"></i> Create New Exam
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-primary">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stats-number">{{ stats.total_exams }}</div>
+                    <h6 class="text-muted">Total Exams</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-success">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="stats-number">{{ stats.active_exams }}</div>
+                    <h6 class="text-muted">Active Exams</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-info">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stats-number">{{ stats.total_students }}</div>
+                    <h6 class="text-muted">Students Enrolled</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body text-center">
+                    <div class="dashboard-icon text-warning">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stats-number">{{ stats.avg_pass_rate|floatformat:1 }}%</div>
+                    <h6 class="text-muted">Avg Pass Rate</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Exams -->
+        <div class="col-lg-8 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-file-alt"></i> My Recent Exams
+                        </h5>
+                        <a href="{% url 'teacher:my_exams' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-eye"></i> View All
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recent_exams %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Exam Title</th>
+                                        <th>Subject</th>
+                                        <th>Schedule</th>
+                                        <th>Enrolled</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exam in recent_exams %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ exam.title|truncatechars:30 }}</strong>
+                                            <br><small class="text-muted">{{ exam.get_exam_type_display }}</small>
+                                        </td>
+                                        <td>{{ exam.subject.name }}</td>
+                                        <td>
+                                            <small>
+                                                {{ exam.start_time|date:"M d, H:i" }}<br>
+                                                {{ exam.duration_minutes }}min
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ exam.enrollments.count }}</span>
+                                        </td>
+                                        <td>
+                                            {% if exam.is_available %}
+                                                <span class="exam-status status-active">Active</span>
+                                            {% elif exam.is_upcoming %}
+                                                <span class="exam-status status-upcoming">Upcoming</span>
+                                            {% else %}
+                                                <span class="exam-status status-expired">Completed</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'teacher:exam_detail' exam.id %}" class="btn btn-outline-primary" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'teacher:edit_exam' exam.id %}" class="btn btn-outline-success" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'teacher:exam_results' exam.id %}" class="btn btn-outline-info" title="Results">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-file-plus fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No exams created yet</h6>
+                            <p class="text-muted">Start by creating your first exam!</p>
+                            <a href="{% url 'teacher:create_exam' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Create Exam
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Analytics -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card dashboard-card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt"></i> Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'teacher:create_exam' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus"></i> Create New Exam
+                        </a>
+                        <a href="{% url 'teacher:quick_exam' %}" class="btn btn-outline-success">
+                            <i class="fas fa-bolt"></i> Quick Exam
+                        </a>
+                        <a href="{% url 'teacher:question_bank' %}" class="btn btn-outline-info">
+                            <i class="fas fa-question-circle"></i> Question Bank
+                        </a>
+                        <a href="{% url 'teacher:results' %}" class="btn btn-outline-warning">
+                            <i class="fas fa-chart-line"></i> View Results
+                        </a>
+                        <a href="{% url 'teacher:analytics' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-analytics"></i> Analytics
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Tasks -->
+            <div class="card dashboard-card">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-tasks"></i> Pending Tasks
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if pending_tasks %}
+                        <div class="list-group list-group-flush">
+                            {% for task in pending_tasks %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <i class="fas fa-{{ task.icon }} text-{{ task.color }} me-2"></i>
+                                    <small>{{ task.description }}</small>
+                                </div>
+                                <span class="badge bg-{{ task.color }}">{{ task.count }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <p class="text-muted mb-0">All caught up!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mt-4">
+        <!-- Exam Performance Chart -->
+        <div class="col-lg-6 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Exam Performance Overview
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="performanceChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Enrollment Trends -->
+        <div class="col-lg-6 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-users"></i> Student Enrollment Trends
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="enrollmentChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock"></i> Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                        <div class="row">
+                            {% for activity in recent_activities %}
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card border-left-{{ activity.color }}">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <div class="me-3">
+                                                <i class="fas fa-{{ activity.icon }} fa-2x text-{{ activity.color }}"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1">{{ activity.title }}</h6>
+                                                <p class="mb-1 small">{{ activity.description }}</p>
+                                                <small class="text-muted">{{ activity.timestamp|timesince }} ago</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No recent activity</h6>
+                            <p class="text-muted">Activity will appear here as you use the system.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate statistics counters
+    const counters = document.querySelectorAll('.stats-number');
+    counters.forEach(counter => {
+        const target = parseFloat(counter.innerText);
+        if (isNaN(target)) return;
+        
+        const increment = target / 100;
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (counter.innerText.includes('%')) {
+                counter.innerText = Math.floor(current) + '%';
+            } else {
+                counter.innerText = Math.floor(current);
+            }
+            
+            if (current >= target) {
+                if (counter.innerText.includes('%')) {
+                    counter.innerText = target.toFixed(1) + '%';
+                } else {
+                    counter.innerText = target;
+                }
+                clearInterval(timer);
+            }
+        }, 20);
+    });
+
+    // Performance Chart
+    {% if performance_data %}
+    const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+    const performanceChart = new Chart(performanceCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ performance_data.labels|safe }},
+            datasets: [{
+                label: 'Average Score (%)',
+                data: {{ performance_data.scores|safe }},
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+    {% endif %}
+
+    // Enrollment Chart
+    {% if enrollment_data %}
+    const enrollmentCtx = document.getElementById('enrollmentChart').getContext('2d');
+    const enrollmentChart = new Chart(enrollmentCtx, {
+        type: 'line',
+        data: {
+            labels: {{ enrollment_data.labels|safe }},
+            datasets: [{
+                label: 'Student Enrollments',
+                data: {{ enrollment_data.enrollments|safe }},
+                borderColor: 'rgba(255, 99, 132, 1)',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

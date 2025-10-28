@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<!-- Profile Header -->
+<section class="profile-header text-center">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" alt="Profile Picture" class="profile-img mb-3">
+                {% else %}
+                    <div class="profile-img mb-3 d-flex align-items-center justify-content-center bg-light">
+                        <i class="fas fa-user fa-4x text-muted"></i>
+                    </div>
+                {% endif %}
+                <h1 class="mb-2">{{ user.get_full_name|default:user.username }}</h1>
+                <p class="lead">{{ user.get_user_type_display }}</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'accounts:edit_profile' %}" class="btn btn-light btn-custom">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-light btn-custom">
+                        <i class="fas fa-lock"></i> Change Password
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Profile Information -->
+        <div class="col-lg-4 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Personal Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Email:</div>
+                        <div class="col-sm-8">{{ user.email }}</div>
+                    </div>
+                    {% if user.phone_number %}
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Phone:</div>
+                        <div class="col-sm-8">{{ user.phone_number }}</div>
+                    </div>
+                    {% endif %}
+                    {% if user.date_of_birth %}
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Date of Birth:</div>
+                        <div class="col-sm-8">{{ user.date_of_birth|date:"F d, Y" }}</div>
+                    </div>
+                    {% endif %}
+                    {% if user.address %}
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Address:</div>
+                        <div class="col-sm-8">{{ user.address }}</div>
+                    </div>
+                    {% endif %}
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Joined:</div>
+                        <div class="col-sm-8">{{ user.date_joined|date:"F d, Y" }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4 fw-bold">Status:</div>
+                        <div class="col-sm-8">
+                            {% if user.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Role-specific Information -->
+        <div class="col-lg-8">
+            {% if user.user_type == 'student' and user.student_profile %}
+                <div class="card dashboard-card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-graduation-cap"></i> Student Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Student ID:</div>
+                                    <div class="col-sm-7">{{ user.student_profile.student_id }}</div>
+                                </div>
+                                {% if user.student_profile.grade %}
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Grade:</div>
+                                    <div class="col-sm-7">{{ user.student_profile.grade }}</div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {% if user.student_profile.section %}
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Section:</div>
+                                    <div class="col-sm-7">{{ user.student_profile.section }}</div>
+                                </div>
+                                {% endif %}
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Enrolled:</div>
+                                    <div class="col-sm-7">{{ user.student_profile.enrollment_date|date:"F d, Y" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Student Statistics -->
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card dashboard-card text-center">
+                            <div class="card-body">
+                                <div class="stats-number text-primary">{{ student_stats.total_exams }}</div>
+                                <h6 class="text-muted">Exams Taken</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card dashboard-card text-center">
+                            <div class="card-body">
+                                <div class="stats-number text-success">{{ student_stats.passed_exams }}</div>
+                                <h6 class="text-muted">Passed</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card dashboard-card text-center">
+                            <div class="card-body">
+                                <div class="stats-number text-info">{{ student_stats.average_score|floatformat:1 }}%</div>
+                                <h6 class="text-muted">Average Score</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card dashboard-card text-center">
+                            <div class="card-body">
+                                <div class="stats-number text-warning">{{ student_stats.current_rank|default:"N/A" }}</div>
+                                <h6 class="text-muted">Current Rank</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            {% elif user.user_type == 'teacher' and user.teacher_profile %}
+                <div class="card dashboard-card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chalkboard-teacher"></i> Teacher Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Employee ID:</div>
+                                    <div class="col-sm-7">{{ user.teacher_profile.employee_id }}</div>
+                                </div>
+                                {% if user.teacher_profile.department %}
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Department:</div>
+                                    <div class="col-sm-7">{{ user.teacher_profile.department }}</div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {% if user.teacher_profile.qualification %}
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Qualification:</div>
+                                    <div class="col-sm-7">{{ user.teacher_profile.qualification }}</div>
+                                </div>
+                                {% endif %}
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Experience:</div>
+                                    <div class="col-sm-7">{{ user.teacher_profile.experience_years }} years</div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-sm-5 fw-bold">Joined:</div>
+                                    <div class="col-sm-7">{{ user.teacher_profile.join_date|date:"F d, Y" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Teacher Statistics -->
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card dashboard-card text-center">
+                            <div class="card-body">
+                                <div class="stats-number text-primary">{{ teacher_stats.total_exams }}</div>
+                                <h6 class="text-muted">Exams Created</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card dashboard-card text-center">
+                            <div class="card-body">
+                                <div class="stats-number text-success">{{ teacher_stats.total_students }}</div>
+                                <h6 class="text-muted">Students Taught</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card dashboard-card text-center">
+                            <div class="card-body">
+                                <div class="stats-number text-info">{{ teacher_stats.active_exams }}</div>
+                                <h6 class="text-muted">Active Exams</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card dashboard-card text-center">
+                            <div class="card-body">
+                                <div class="stats-number text-warning">{{ teacher_stats.avg_pass_rate|floatformat:1 }}%</div>
+                                <h6 class="text-muted">Avg Pass Rate</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            
+            <!-- Recent Activity -->
+            <div class="card dashboard-card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock"></i> Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                        <div class="list-group list-group-flush">
+                            {% for activity in recent_activities %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-{{ activity.icon }} text-{{ activity.color }} me-2"></i>
+                                    {{ activity.description }}
+                                </div>
+                                <small class="text-muted">{{ activity.timestamp|timesince }} ago</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">
+                            <i class="fas fa-info-circle"></i> No recent activity to display.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate statistics counters
+    const counters = document.querySelectorAll('.stats-number');
+    counters.forEach(counter => {
+        const target = parseFloat(counter.innerText);
+        if (isNaN(target)) return;
+        
+        const increment = target / 100;
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (counter.innerText.includes('%')) {
+                counter.innerText = Math.floor(current) + '%';
+            } else {
+                counter.innerText = Math.floor(current);
+            }
+            
+            if (current >= target) {
+                if (counter.innerText.includes('%')) {
+                    counter.innerText = target.toFixed(1) + '%';
+                } else {
+                    counter.innerText = target;
+                }
+                clearInterval(timer);
+            }
+        }, 20);
+    });
+});
+</script>
+{% endblock %}
